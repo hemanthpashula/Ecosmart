@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Register · EcoSmart{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+      <div class="card shadow-sm glass">
+        <div class="card-body p-4 p-lg-5">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <div class="fw-semibold d-flex align-items-center gap-2">
+              <i class="bi bi-globe2"></i> EcoSmart
+            </div>
+            <a class="small text-secondary text-decoration-none" href="{% url 'dashboard:landing' %}">
+              <i class="bi bi-house-door"></i> Home
+            </a>
+          </div>
+
+          <h1 class="h4 mb-1">Create account</h1>
+          <p class="text-secondary mb-4">Get access to the EcoSmart dashboard.</p>
+
+          <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+              <div class="alert alert-danger">
+                {% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}
+              </div>
+            {% endif %}
+            <div class="mb-3">
+              <label class="form-label">Username</label>
+              {{ form.username }}
+              {% for e in form.username.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Email</label>
+              {{ form.email }}
+              {% for e in form.email.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Password</label>
+              {{ form.password1 }}
+              {% for e in form.password1.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Confirm password</label>
+              {{ form.password2 }}
+              {% for e in form.password2.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+            </div>
+            <button class="btn btn-primary btn-lg w-100" type="submit">
+              <i class="bi bi-person-plus me-2"></i>Create account
+            </button>
+          </form>
+
+          <div class="mt-3 small">
+            Already have an account? <a href="{% url 'login' %}">Login</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

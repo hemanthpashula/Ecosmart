@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Login · EcoSmart{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+      <div class="card shadow-sm glass">
+        <div class="card-body p-4 p-lg-5">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <div class="fw-semibold d-flex align-items-center gap-2">
+              <i class="bi bi-globe2"></i> EcoSmart
+            </div>
+            <a class="small text-secondary text-decoration-none" href="{% url 'dashboard:landing' %}">
+              <i class="bi bi-house-door"></i> Home
+            </a>
+          </div>
+
+          <h1 class="h4 mb-1">Sign in</h1>
+          <p class="text-secondary mb-4">Access your sustainability monitoring dashboard.</p>
+
+          {% if form.errors %}
+            <div class="alert alert-danger">
+              <div class="fw-semibold">Login failed</div>
+              <div class="small">Invalid username or password.</div>
+            </div>
+          {% endif %}
+
+          <form method="post" class="vstack gap-3">
+            {% csrf_token %}
+
+            <div>
+              <label class="form-label" for="id_username">Username</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-person"></i></span>
+                <input class="form-control" type="text" name="username" id="id_username" autocomplete="username" required>
+              </div>
+            </div>
+
+            <div>
+              <label class="form-label" for="id_password">Password</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-shield-lock"></i></span>
+                <input class="form-control" type="password" name="password" id="id_password" autocomplete="current-password" required>
+                <button class="btn btn-outline-secondary" type="button" id="togglePw"><i class="bi bi-eye"></i></button>
+              </div>
+            </div>
+
+            <button class="btn btn-primary btn-lg w-100" type="submit">
+              <span class="spinner-border spinner-border-sm me-2 d-none" id="loginSpinner" aria-hidden="true"></span>
+              Sign in
+            </button>
+          </form>
+
+          <div class="d-flex justify-content-between align-items-center mt-3 small">
+            <span class="text-secondary">No account?</span>
+            <a href="{% url 'users:register' %}">Create one</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center text-secondary small mt-3">
+        Cloud-native · Real-time · Secure
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const pw = document.getElementById("id_password");
+  const toggle = document.getElementById("togglePw");
+  toggle?.addEventListener("click", () => {
+    pw.type = pw.type === "password" ? "text" : "password";
+    toggle.innerHTML = pw.type === "password" ? '<i class="bi bi-eye"></i>' : '<i class="bi bi-eye-slash"></i>';
+  });
+  document.querySelector("form")?.addEventListener("submit", () => {
+    document.getElementById("loginSpinner")?.classList.remove("d-none");
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "layouts/app.html" %}
+{% block title %}Alerts · EcoSmart{% endblock %}
+{% block page_title %}Alerts{% endblock %}
+
+{% block content %}
+<div class="page-toolbar">
+  <div class="page-title">
+    <div>
+      <div class="h4 mb-0">Alerts</div>
+      <div class="page-subtitle">Threshold rules used to generate alert events.</div>
+    </div>
+  </div>
+  <a class="btn btn-primary" href="{% url 'alerts:create' %}"><i class="bi bi-plus-lg me-1"></i>Add alert</a>
+</div>
+
+<div class="card shadow-sm glass card-elevated table-card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Type</th>
+          <th>Threshold</th>
+          <th>Severity</th>
+          <th>Status</th>
+          <th>Created</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in alerts %}
+          <tr>
+            <td class="fw-semibold">{{ a.get_alert_type_display }}</td>
+            <td>{{ a.threshold }}</td>
+            <td>
+              {% if a.severity == 'CRITICAL' %}
+                <span class="badge text-bg-danger">Critical</span>
+              {% elif a.severity == 'HIGH' %}
+                <span class="badge text-bg-warning">High</span>
+              {% elif a.severity == 'MEDIUM' %}
+                <span class="badge text-bg-info">Medium</span>
+              {% else %}
+                <span class="badge text-bg-secondary">Low</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if a.is_active %}
+                <span class="badge text-bg-success">Active</span>
+              {% else %}
+                <span class="badge text-bg-secondary">Disabled</span>
+              {% endif %}
+            </td>
+            <td class="text-secondary">{{ a.created_at }}</td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-secondary" href="{% url 'alerts:edit' a.id %}">Edit</a>
+              <a class="btn btn-sm btn-outline-danger" href="{% url 'alerts:delete' a.id %}">Delete</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6">
+              <div class="empty-state">
+                <div class="icon"><i class="bi bi-bell fs-2"></i></div>
+                <div class="title">No alerts configured</div>
+                <div class="hint mb-3">Create alert thresholds to detect abnormal energy, air, temperature, or water usage.</div>
+                <a class="btn btn-primary btn-sm" href="{% url 'alerts:create' %}"><i class="bi bi-plus-lg me-1"></i>Add alert</a>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card-body d-flex justify-content-end">
+    {% include "partials/pagination.html" %}
+  </div>
+</div>
+{% endblock %}
+

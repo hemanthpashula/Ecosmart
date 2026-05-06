@@ -1,0 +1,102 @@
+{% extends "layouts/app.html" %}
+{% block title %}Devices · EcoSmart{% endblock %}
+{% block page_title %}Devices{% endblock %}
+
+{% block content %}
+<div class="page-toolbar">
+  <div class="page-title">
+    <div>
+      <div class="h4 mb-0">Devices</div>
+      <div class="page-subtitle">Monitor and manage connected devices.</div>
+    </div>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'devices:rooms' %}"><i class="bi bi-door-open me-1"></i>Rooms</a>
+    {% if is_admin %}
+      <a class="btn btn-primary" href="{% url 'devices:create' %}"><i class="bi bi-plus-lg me-1"></i>Add device</a>
+    {% endif %}
+  </div>
+</div>
+
+<form class="filter-bar mb-3" method="get">
+  <div class="input-group" style="max-width: 520px;">
+    <span class="input-group-text"><i class="bi bi-search"></i></span>
+    <input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Search by name, room, or location…" />
+  </div>
+  <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-funnel me-1"></i>Filter</button>
+  {% if q %}
+    <a class="btn btn-outline-secondary" href="{% url 'devices:list' %}"><i class="bi bi-x-lg me-1"></i>Clear</a>
+  {% endif %}
+</form>
+
+<div class="card shadow-sm glass card-elevated table-card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Room</th>
+          <th>Status</th>
+          <th class="text-end">Power (W)</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in devices %}
+          <tr>
+            <td class="fw-semibold">
+              <a href="{% url 'devices:detail' d.id %}">{{ d.name }}</a>
+              <div class="small text-secondary">{{ d.location }}</div>
+            </td>
+            <td>{{ d.get_device_type_display }}</td>
+            <td>{% if d.room %}{{ d.room.name }}{% else %}-{% endif %}</td>
+            <td>
+              {% if d.status == 'OFFLINE' %}
+                <span class="badge text-bg-secondary">Offline</span>
+              {% elif d.status == 'ONLINE' %}
+                <span class="badge text-bg-success">Online</span>
+              {% elif d.status == 'ECO' %}
+                <span class="badge text-bg-info">Eco</span>
+              {% elif d.status == 'ON' %}
+                <span class="badge text-bg-success">On</span>
+              {% else %}
+                <span class="badge text-bg-warning">Off</span>
+              {% endif %}
+            </td>
+            <td class="text-end">{{ d.power_consumption_watts }}</td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-primary" href="{% url 'devices:detail' d.id %}">View</a>
+              {% if is_admin %}
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'devices:edit' d.id %}">Edit</a>
+                <a class="btn btn-sm btn-outline-danger" href="{% url 'devices:delete' d.id %}">Delete</a>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" class="text-center py-5">
+              <div class="empty-state">
+                <div class="icon"><i class="bi bi-cpu fs-2"></i></div>
+                <div class="title">No devices found</div>
+                {% if q %}
+                  <div class="hint">Try clearing filters or using a different search term.</div>
+                {% elif is_admin %}
+                  <div class="hint mb-3">Add devices or assign them to users to populate the platform.</div>
+                  <a class="btn btn-primary btn-sm" href="{% url 'devices:create' %}"><i class="bi bi-plus-lg me-1"></i>Add device</a>
+                {% else %}
+                  <div class="hint">Ask an admin to assign devices to your account.</div>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card-body d-flex justify-content-end">
+    {% include "partials/pagination.html" %}
+  </div>
+</div>
+{% endblock %}
+

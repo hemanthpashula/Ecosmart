@@ -1,0 +1,51 @@
+{% extends "layouts/app.html" %}
+{% block title %}Alert · EcoSmart{% endblock %}
+{% block page_title %}Alert{% endblock %}
+
+{% block content %}
+<div class="page-toolbar">
+  <div class="page-title">
+    <div>
+      <div class="h4 mb-0">{% if form.instance.pk %}Edit alert{% else %}Add alert{% endif %}</div>
+      <div class="page-subtitle">Define thresholds that trigger sustainability warnings.</div>
+    </div>
+  </div>
+  <a class="btn btn-outline-secondary" href="{% url 'alerts:list' %}"><i class="bi bi-arrow-left me-1"></i>Back</a>
+</div>
+
+<div class="card shadow-sm glass card-elevated">
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      <div class="row g-3">
+        <div class="col-12 col-lg-6">
+          <label class="form-label">Alert type</label>
+          {{ form.alert_type }}
+          <div class="form-text">Which metric should be monitored.</div>
+        </div>
+        <div class="col-12 col-lg-6">
+          <label class="form-label">Severity</label>
+          {{ form.severity }}
+          <div class="form-text">Controls how prominently the alert is shown.</div>
+        </div>
+        <div class="col-12 col-lg-6">
+          <label class="form-label">Threshold</label>
+          {{ form.threshold }}
+          <div class="form-text">Alert triggers when the measured value is greater than or equal to this threshold.</div>
+        </div>
+        <div class="col-12 col-lg-6 d-flex align-items-end">
+          <div class="form-check">
+            {{ form.is_active }}
+            <label class="form-check-label">Enabled</label>
+          </div>
+        </div>
+      </div>
+      <div class="d-flex justify-content-end gap-2 mt-3">
+        <a class="btn btn-outline-secondary" href="{% url 'alerts:list' %}">Cancel</a>
+        <button class="btn btn-primary" type="submit">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+

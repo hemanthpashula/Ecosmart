@@ -1,0 +1,31 @@
+{% extends "layouts/app.html" %}
+{% block title %}Delete room · EcoSmart{% endblock %}
+{% block page_title %}Delete room{% endblock %}
+
+{% block content %}
+<div class="page-toolbar">
+  <div class="page-title">
+    <div>
+      <div class="h4 mb-0">Delete room</div>
+      <div class="page-subtitle">This action cannot be undone.</div>
+    </div>
+  </div>
+  <a class="btn btn-outline-secondary" href="{% url 'devices:rooms' %}"><i class="bi bi-arrow-left me-1"></i>Back</a>
+</div>
+
+<div class="card shadow-sm glass card-elevated border-danger">
+  <div class="card-body">
+    <div class="alert alert-danger mb-3">
+      This will permanently delete <strong>{{ object.name }}</strong>.
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <div class="d-flex justify-content-end gap-2">
+        <a class="btn btn-outline-secondary" href="{% url 'devices:rooms' %}">Cancel</a>
+        <button class="btn btn-danger" type="submit">Delete</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+

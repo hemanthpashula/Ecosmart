@@ -1,0 +1,267 @@
+{% extends "layouts/app.html" %}
+{% block title %}Dashboard · EcoSmart{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <div class="col-6 col-lg-3">
+    <div class="card kpi-card shadow-sm glass">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="kpi-label">Temperature</div>
+            <div class="kpi-value"><span id="kpi-temp" class="skeleton px-3 rounded">--</span> °C</div>
+          </div>
+          <div class="text-primary"><i class="bi bi-thermometer-half fs-4"></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card kpi-card shadow-sm glass">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="kpi-label">Humidity</div>
+            <div class="kpi-value"><span id="kpi-hum" class="skeleton px-3 rounded">--</span> %</div>
+          </div>
+          <div class="text-info"><i class="bi bi-droplet fs-4"></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card kpi-card shadow-sm glass">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="kpi-label">Energy</div>
+            <div class="kpi-value"><span id="kpi-energy" class="skeleton px-3 rounded">--</span> kW</div>
+          </div>
+          <div class="text-warning"><i class="bi bi-lightning-charge fs-4"></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card kpi-card shadow-sm glass">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="kpi-label">Air quality</div>
+            <div class="kpi-value"><span id="kpi-air" class="skeleton px-3 rounded">--</span></div>
+          </div>
+          <div class="text-success"><i class="bi bi-wind fs-4"></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mt-1">
+  <div class="col-12 col-lg-8">
+    <div class="card shadow-sm glass">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div class="fw-semibold">Live trends</div>
+          <div class="small text-secondary d-flex align-items-center gap-2">
+            <span class="status-dot status-online"></span>
+            Polling every 3s
+          </div>
+        </div>
+        <canvas id="liveChart" height="120"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-4">
+    <div class="card shadow-sm glass">
+      <div class="card-body">
+        <div class="fw-semibold mb-2">System status</div>
+        <div class="d-flex justify-content-between">
+          <div class="text-secondary">Devices online</div>
+          <div class="fw-semibold"><span id="kpi-online">--</span>/<span id="kpi-total">--</span></div>
+        </div>
+        <hr />
+        <div class="small text-secondary">Last update</div>
+        <div class="fw-semibold" id="kpi-ts">--</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mt-1">
+  <div class="col-12 col-lg-4">
+    <div class="card shadow-sm glass">
+      <div class="card-body">
+        <div class="fw-semibold mb-2">Energy mix</div>
+        <canvas id="energyPie" height="180"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-4">
+    <div class="card shadow-sm glass">
+      <div class="card-body">
+        <div class="fw-semibold mb-2">Device activity</div>
+        <canvas id="deviceBar" height="180"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-4">
+    <div class="card shadow-sm glass">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div class="fw-semibold">Sustainability</div>
+          <span class="badge text-bg-primary" id="sustain-score">--</span>
+        </div>
+        <canvas id="airGauge" height="180"></canvas>
+        <div class="mt-3 small text-secondary" id="sustain-recs">Loading insights…</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const useWebSocket = ("WebSocket" in window);
+  let ws = null;
+
+  const ctx = document.getElementById("liveChart");
+  const liveChart = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: [],
+      datasets: [
+        { label: "Temp (°C)", data: [], borderWidth: 2, tension: 0.35 },
+        { label: "Energy (kW)", data: [], borderWidth: 2, tension: 0.35 },
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: true } },
+      scales: { x: { display: true }, y: { display: true } }
+    }
+  });
+
+  const energyPie = new Chart(document.getElementById("energyPie"), {
+    type: "doughnut",
+    data: {
+      labels: ["HVAC", "Lighting", "Other"],
+      datasets: [{ data: [0, 0, 0] }],
+    },
+    options: { animation: { duration: 600 }, plugins: { legend: { position: "bottom" } } },
+  });
+
+  const deviceBar = new Chart(document.getElementById("deviceBar"), {
+    type: "bar",
+    data: {
+      labels: ["Online", "Offline", "Eco"],
+      datasets: [{ label: "Devices", data: [0, 0, 0] }],
+    },
+    options: { animation: { duration: 600 }, plugins: { legend: { display: false } } },
+  });
+
+  const airGauge = new Chart(document.getElementById("airGauge"), {
+    type: "doughnut",
+    data: { labels: ["AQI", "Remaining"], datasets: [{ data: [0, 500], circumference: 180, rotation: 270 }] },
+    options: { cutout: "75%", plugins: { legend: { display: false } }, animation: { duration: 600 } },
+  });
+
+  function pushPoint(label, temp, energy) {
+    liveChart.data.labels.push(label);
+    liveChart.data.datasets[0].data.push(temp);
+    liveChart.data.datasets[1].data.push(energy);
+    if (liveChart.data.labels.length > 20) {
+      liveChart.data.labels.shift();
+      liveChart.data.datasets.forEach(ds => ds.data.shift());
+    }
+    liveChart.update();
+  }
+
+  async function refresh() {
+    const data = await window.ecosmart.fetchJson("{% url 'dashboard:kpis' %}");
+    const tempEl = document.getElementById("kpi-temp");
+    const humEl = document.getElementById("kpi-hum");
+    const energyEl = document.getElementById("kpi-energy");
+    const airEl = document.getElementById("kpi-air");
+
+    tempEl.classList.remove("skeleton"); humEl.classList.remove("skeleton");
+    energyEl.classList.remove("skeleton"); airEl.classList.remove("skeleton");
+
+    tempEl.textContent = data.temperature.toFixed(1);
+    humEl.textContent = data.humidity.toFixed(1);
+    energyEl.textContent = data.energy_kw.toFixed(1);
+    airEl.textContent = data.air_quality;
+    document.getElementById("kpi-online").textContent = data.devices_online;
+    document.getElementById("kpi-total").textContent = data.devices_total;
+    document.getElementById("kpi-ts").textContent = new Date(data.timestamp).toLocaleString();
+    pushPoint(new Date(data.timestamp).toLocaleTimeString(), data.temperature, data.energy_kw);
+
+    // Simple derived visuals (will be replaced with per-device analytics endpoint next)
+    deviceBar.data.datasets[0].data = [data.devices_online, Math.max(0, data.devices_total - data.devices_online), 0];
+    deviceBar.update();
+    airGauge.data.datasets[0].data = [Math.min(500, data.air_quality), Math.max(0, 500 - data.air_quality)];
+    airGauge.update();
+  }
+
+  refresh().catch(() => window.ecosmart.toast("Live update failed. Retrying…", "warning"));
+  setInterval(refresh, 3000);
+
+  // Periodically pull timeseries for smoother charts (once per 15s)
+  async function refreshTimeseries() {
+    const ts = await window.ecosmart.fetchJson("{% url 'dashboard:timeseries' %}?minutes=60");
+    const pts = ts.points || [];
+    if (!pts.length) return;
+
+    liveChart.data.labels = pts.slice(-20).map(p => new Date(p.t).toLocaleTimeString());
+    liveChart.data.datasets[0].data = pts.slice(-20).map(p => p.temp);
+    liveChart.data.datasets[1].data = pts.slice(-20).map(p => p.energy);
+    liveChart.update();
+
+    // Energy pie rough split based on energy value (placeholder heuristic)
+    const total = pts.slice(-60).reduce((a, p) => a + (p.energy || 0), 0) || 1;
+    energyPie.data.datasets[0].data = [total * 0.55, total * 0.25, total * 0.20];
+    energyPie.update();
+  }
+
+  refreshTimeseries().catch(() => {});
+  setInterval(() => refreshTimeseries().catch(() => {}), 15000);
+
+  async function refreshInsights() {
+    const ins = await window.ecosmart.fetchJson("{% url 'dashboard:insights' %}");
+    document.getElementById("sustain-score").textContent = `${ins.score}/100`;
+    document.getElementById("sustain-score").className =
+      `badge ${ins.score >= 80 ? "text-bg-success" : ins.score >= 60 ? "text-bg-info" : ins.score >= 40 ? "text-bg-warning" : "text-bg-danger"}`;
+    document.getElementById("sustain-recs").textContent = (ins.recommendations || []).join(" ");
+  }
+
+  refreshInsights().catch(() => {});
+  setInterval(() => refreshInsights().catch(() => {}), 15000);
+
+  function connectWs() {
+    if (!useWebSocket) return;
+    const proto = window.location.protocol === "https:" ? "wss" : "ws";
+    ws = new WebSocket(`${proto}://${window.location.host}/ws/dashboard/`);
+    ws.onopen = () => window.ecosmart.toast("Live channel connected", "success");
+    ws.onmessage = (ev) => {
+      try {
+        const msg = JSON.parse(ev.data);
+        if (msg.type === "sensor") {
+          // push a point immediately to feel “live”
+          const t = new Date(msg.timestamp);
+          pushPoint(t.toLocaleTimeString(), msg.temperature, msg.energy_kw);
+          document.getElementById("kpi-ts").textContent = t.toLocaleString();
+          if ((msg.alerts_triggered || 0) > 0) {
+            window.ecosmart.toast(`Alert triggered (${msg.alerts_triggered})`, "danger");
+            refreshInsights().catch(() => {});
+          }
+        }
+      } catch (_) {}
+    };
+    ws.onclose = () => setTimeout(connectWs, 2000);
+  }
+
+  connectWs();
+</script>
+{% endblock %}
+

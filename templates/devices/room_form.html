@@ -1,0 +1,38 @@
+{% extends "layouts/app.html" %}
+{% block title %}Room · EcoSmart{% endblock %}
+{% block page_title %}Room{% endblock %}
+
+{% block content %}
+<div class="page-toolbar">
+  <div class="page-title">
+    <div>
+      <div class="h4 mb-0">{% if form.instance.pk %}Edit room{% else %}Add room{% endif %}</div>
+      <div class="page-subtitle">Rooms help structure devices and simplify monitoring.</div>
+    </div>
+  </div>
+  <a class="btn btn-outline-secondary" href="{% url 'devices:rooms' %}"><i class="bi bi-arrow-left me-1"></i>Back</a>
+</div>
+
+<div class="card shadow-sm glass card-elevated">
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      <div class="row g-3">
+        <div class="col-12 col-lg-8">
+          <label class="form-label">Room name</label>
+          {{ form.name }}
+        </div>
+        <div class="col-12 col-lg-4">
+          <label class="form-label">Floor</label>
+          {{ form.floor }}
+        </div>
+      </div>
+      <div class="d-flex justify-content-end gap-2 mt-3">
+        <a class="btn btn-outline-secondary" href="{% url 'devices:rooms' %}">Cancel</a>
+        <button class="btn btn-primary" type="submit">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+

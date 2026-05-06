@@ -1,0 +1,83 @@
+{% extends "layouts/app.html" %}
+{% block title %}Sensor logs · EcoSmart{% endblock %}
+{% block page_title %}Sensor logs{% endblock %}
+
+{% block content %}
+<div class="page-toolbar">
+  <div class="page-title">
+    <div>
+      <div class="h4 mb-0">Sensor logs</div>
+      <div class="page-subtitle">Telemetry history for monitoring and analysis.</div>
+    </div>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'sensors:export_csv' %}"><i class="bi bi-filetype-csv me-1"></i>Export CSV</a>
+    <a class="btn btn-outline-secondary" href="{% url 'sensors:export_pdf' %}"><i class="bi bi-filetype-pdf me-1"></i>Export PDF</a>
+  </div>
+</div>
+
+<form class="filter-bar mb-3" method="get">
+  <div class="input-group" style="max-width: 520px;">
+    <span class="input-group-text"><i class="bi bi-search"></i></span>
+    <input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Search by device name…" />
+  </div>
+  <select class="form-select" name="device">
+    <option value="">All devices</option>
+    {% for d in devices %}
+      <option value="{{ d.id }}" {% if device_filter == d.id|stringformat:"s" %}selected{% endif %}>{{ d.name }}</option>
+    {% endfor %}
+  </select>
+  <input class="form-control" type="text" name="since" value="{{ since }}" placeholder="Since (ISO timestamp)" />
+  <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-funnel me-1"></i>Filter</button>
+  {% if q or device_filter or since %}
+    <a class="btn btn-outline-secondary" href="{% url 'sensors:logs' %}"><i class="bi bi-x-lg me-1"></i>Clear</a>
+  {% endif %}
+</form>
+
+<div class="card shadow-sm glass card-elevated table-card">
+  <div class="table-responsive">
+    <table class="table table-sm table-hover mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Timestamp</th>
+          <th>Device</th>
+          <th class="text-end">Temp (°C)</th>
+          <th class="text-end">Humidity (%)</th>
+          <th class="text-end">Air</th>
+          <th class="text-end">Energy (kW)</th>
+          <th class="text-end">Water (L/min)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in logs %}
+          <tr>
+            <td class="text-secondary">{{ r.timestamp }}</td>
+            <td class="fw-semibold">{{ r.device.name }}</td>
+            <td class="text-end">{{ r.temperature_c }}</td>
+            <td class="text-end">{{ r.humidity_pct }}</td>
+            <td class="text-end">{{ r.air_quality_index }}</td>
+            <td class="text-end">{{ r.energy_kw }}</td>
+            <td class="text-end">{{ r.water_usage_lpm }}</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="7" class="text-center py-5">
+              <div class="empty-state">
+                <div class="icon"><i class="bi bi-activity fs-2"></i></div>
+                <div class="title">No sensor data yet</div>
+                <div class="hint">
+                  Start the simulator: <span class="fw-semibold">python scripts/simulate_rest.py</span> (or MQTT).
+                </div>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card-body d-flex justify-content-end">
+    {% include "partials/pagination.html" %}
+  </div>
+</div>
+{% endblock %}
+

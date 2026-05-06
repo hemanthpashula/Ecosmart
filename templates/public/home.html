@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}EcoSmart · Smart Sustainability{% endblock %}
+
+{% block body %}
+<div class="hero-bg min-vh-100 d-flex align-items-center">
+  <div class="container py-5 hero-panel">
+    <div class="row align-items-center g-4">
+      <div class="col-12 col-lg-6">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="badge text-bg-success"><i class="bi bi-broadcast"></i> Live</span>
+          <span class="badge text-bg-primary"><i class="bi bi-cloud"></i> Cloud-ready</span>
+          <span class="badge text-bg-dark"><i class="bi bi-shield-lock"></i> Secure</span>
+          <span class="badge text-bg-info"><i class="bi bi-diagram-3"></i> IoT</span>
+        </div>
+
+        <h1 class="display-5 fw-semibold lh-sm mb-3">
+          Monitor. Analyze. Control.
+          <span class="text-primary">Sustainability</span> in real time.
+        </h1>
+        <p class="lead text-secondary mb-4">
+          EcoSmart is a smart building sustainability platform with live telemetry, secure device control,
+          threshold-based alerts, and cloud-ready DevOps.
+        </p>
+
+        <div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-primary btn-lg" href="{% url 'login' %}">
+            <i class="bi bi-box-arrow-in-right me-2"></i>Sign in
+          </a>
+          <a class="btn btn-outline-secondary btn-lg" href="{% url 'users:register' %}">
+            <i class="bi bi-person-plus me-2"></i>Create account
+          </a>
+          <a class="btn btn-outline-primary btn-lg" href="/api/health/" target="_blank" rel="noreferrer">
+            <i class="bi bi-plug me-2"></i>API
+          </a>
+        </div>
+
+        <div class="row g-2 mt-4">
+          <div class="col-6 col-md-4">
+            <div class="glass p-3">
+              <div class="small text-secondary">Realtime</div>
+              <div class="fw-semibold"><i class="bi bi-lightning-charge text-warning me-1"></i>WebSockets</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4">
+            <div class="glass p-3">
+              <div class="small text-secondary">Telemetry</div>
+              <div class="fw-semibold"><i class="bi bi-router text-primary me-1"></i>MQTT / REST</div>
+            </div>
+          </div>
+          <div class="col-12 col-md-4">
+            <div class="glass p-3">
+              <div class="small text-secondary">Security</div>
+              <div class="fw-semibold"><i class="bi bi-shield-check text-success me-1"></i>RBAC + Axes</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="small text-secondary mt-3">
+          Create an account or sign in to continue.
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-6">
+        <div class="card shadow-sm glass">
+          <div class="card-body p-4 p-lg-5">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div class="fw-semibold"><i class="bi bi-speedometer2 me-2"></i>What you get</div>
+              <span class="badge text-bg-success">Distinction-ready</span>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                <div class="feature-tile p-3 border rounded-4 bg-body">
+                  <div class="fw-semibold"><i class="bi bi-activity me-2"></i>Live monitoring</div>
+                  <div class="small text-secondary">Charts + KPI cards + fast refresh</div>
+                </div>
+              </div>
+              <div class="col-12 col-md-6">
+                <div class="feature-tile p-3 border rounded-4 bg-body">
+                  <div class="fw-semibold"><i class="bi bi-bell me-2"></i>Smart alerts</div>
+                  <div class="small text-secondary">Threshold rules + alert events</div>
+                </div>
+              </div>
+              <div class="col-12 col-md-6">
+                <div class="feature-tile p-3 border rounded-4 bg-body">
+                  <div class="fw-semibold"><i class="bi bi-cpu me-2"></i>Device control</div>
+                  <div class="small text-secondary">Commands + history + audit trail</div>
+                </div>
+              </div>
+              <div class="col-12 col-md-6">
+                <div class="feature-tile p-3 border rounded-4 bg-body">
+                  <div class="fw-semibold"><i class="bi bi-cloud-check me-2"></i>Cloud ready</div>
+                  <div class="small text-secondary">Docker, CI, healthchecks, logging</div>
+                </div>
+              </div>
+            </div>
+
+            <hr class="my-4" />
+            <div class="d-flex justify-content-between">
+              <div class="text-secondary small">Database health</div>
+              <a class="small" href="/api/health/db/" target="_blank" rel="noreferrer">/api/health/db/</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center text-secondary small mt-4">
+      Built with Django · DRF · PostgreSQL · MQTT · Channels · Docker · GitHub Actions
+    </div>
+  </div>
+</div>
+{% endblock %}
+
